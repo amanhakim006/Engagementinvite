@@ -112,6 +112,7 @@
     .floral-corner.top-left { top: -45px; left: -45px; }
     .floral-corner.bottom-right { bottom: -45px; right: -45px; transform: rotate(180deg); }
 
+    /* Big A & A Engagement Circle - Now clickable */
     .monogram-ring {
       position: relative;
       z-index: 2;
@@ -127,6 +128,17 @@
       justify-content: center;
       margin-bottom: 18px;
       box-shadow: 0 12px 35px rgba(61, 28, 86, 0.12);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .monogram-ring:hover {
+      transform: scale(1.03);
+      box-shadow: 0 14px 40px rgba(61, 28, 86, 0.2);
+    }
+
+    .monogram-ring:active {
+      transform: scale(0.96);
     }
 
     .monogram-ring::before {
@@ -228,33 +240,40 @@
       bottom: 20px;
       right: 20px;
       z-index: 900;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      border: 1.5px solid rgba(212, 175, 55, 0.75);
-      background: rgba(29, 17, 40, 0.85);
-      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--gold);
+      background: rgba(36, 19, 51, 0.88);
       color: var(--gold-light);
-      display: none;
+      font-size: 1.15rem;
+      display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, background 0.2s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.2s ease;
     }
 
-    .music-toggle.visible {
-      display: flex;
+    .music-toggle.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .music-toggle:active {
+      transform: scale(0.92);
     }
 
     .music-toggle.playing {
-      animation: spinSlow 6s linear infinite;
+      animation: pulseMusic 2s infinite ease-in-out;
     }
 
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    @keyframes pulseMusic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
     }
 
     /* ==================== MAIN CONTENT ==================== */
@@ -273,6 +292,7 @@
       transform: translateY(0);
     }
 
+    /* Glass Hero Card */
     .hero-card {
       position: relative;
       background: linear-gradient(165deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
@@ -664,6 +684,7 @@
       box-shadow: 0 6px 18px rgba(197, 155, 39, 0.35);
     }
 
+    /* Footer */
     footer {
       text-align: center;
       padding: 10px 12px 24px;
@@ -682,14 +703,8 @@
   </style>
 </head>
 <body>
-
-  <!-- Background Audio -->
-  <audio id="bgMusic" src="indila.mp3" loop preload="auto"></audio>
-
-  <!-- Floating Play/Pause Control -->
-  <button class="music-toggle" id="musicToggle" aria-label="Toggle Background Music" title="Play/Pause Music">
-    ♫
-  </button>
+  <!-- Background Audio (upload indila.mp3 in the same GitHub folder as index.html) -->
+  <audio id="bgMusic" src="indila.mp3" preload="auto" loop playsinline></audio>
 
   <div class="app-shell">
 
@@ -699,7 +714,8 @@
       <div class="floral-corner top-left"></div>
       <div class="floral-corner bottom-right"></div>
 
-      <div class="monogram-ring">
+      <!-- Big A & A Engagement Circle (clickable to open & play song) -->
+      <div class="monogram-ring" id="monogramCircle" role="button" tabindex="0" aria-label="Open invitation and play song">
         <div class="monogram-text">A &amp; A</div>
         <div class="monogram-sub">Engagement</div>
       </div>
@@ -710,9 +726,12 @@
 
       <div class="open-hint">
         Touch Here To Open
-        <small>Tap the golden seal</small>
+        <small>Tap the circle or golden seal</small>
       </div>
     </div>
+
+    <!-- FLOATING PLAY / MUTE BUTTON -->
+    <button class="music-toggle" id="musicToggle" aria-label="Toggle Background Music">♪</button>
 
     <!-- MAIN INVITATION -->
     <main class="main-content" id="mainContent">
@@ -835,40 +854,50 @@
   </div>
 
   <script>
-    /* 1. Envelope Opening + Background Music */
+    /* 1. Envelope Opening & Background Song (indila.mp3) */
     const openBtn = document.getElementById('openBtn');
+    const monogramCircle = document.getElementById('monogramCircle');
     const envelopeScreen = document.getElementById('envelopeScreen');
     const mainContent = document.getElementById('mainContent');
     const bgMusic = document.getElementById('bgMusic');
     const musicToggle = document.getElementById('musicToggle');
+    let isOpened = false;
 
-    openBtn.addEventListener('click', () => {
-      // Play indila.mp3 immediately on user click
+    function playBackgroundMusic() {
       bgMusic.play().then(() => {
-        musicToggle.classList.add('playing');
-      }).catch((err) => {
-        console.log('Audio playback issue:', err);
+        musicToggle.classList.add('show', 'playing');
+        musicToggle.textContent = '♪';
+      }).catch(() => {
+        musicToggle.classList.add('show');
+        musicToggle.classList.remove('playing');
+        musicToggle.textContent = '🔇';
       });
+    }
 
-      musicToggle.classList.add('visible');
+    function openInvitation() {
+      if (isOpened) return;
+      isOpened = true;
+      playBackgroundMusic();
       envelopeScreen.classList.add('opened');
       mainContent.classList.add('visible');
-
       setTimeout(() => {
         envelopeScreen.style.display = 'none';
       }, 950);
-    });
+    }
 
-    /* Toggle Play / Pause Button */
+    monogramCircle.addEventListener('click', openInvitation);
+    monogramCircle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') openInvitation();
+    });
+    openBtn.addEventListener('click', openInvitation);
+
     musicToggle.addEventListener('click', () => {
       if (bgMusic.paused) {
-        bgMusic.play();
-        musicToggle.classList.add('playing');
-        musicToggle.textContent = '♫';
+        playBackgroundMusic();
       } else {
         bgMusic.pause();
         musicToggle.classList.remove('playing');
-        musicToggle.textContent = '✕';
+        musicToggle.textContent = '🔇';
       }
     });
 
